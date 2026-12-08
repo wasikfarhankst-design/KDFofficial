@@ -1,1 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KDF | Knowledge • Development • Friendship</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:linear-gradient(135deg,#101827,#183b58,#245c70);
+  color:#fff;
+}
+.container{
+  width:100%;max-width:420px;
+  padding:32px;
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.17);
+  border-radius:22px;
+  box-shadow:0 20px 60px #0005;
+  backdrop-filter:blur(15px);
+}
+.logo{
+  width:65px;height:65px;border-radius:18px;
+  display:grid;place-items:center;
+  margin:0 auto 15px;
+  background:#38bdf8;color:#082f49;
+  font-size:27px;font-weight:bold;
+}
+h1{text-align:center;font-size:29px}
+.subtitle{text-align:center;color:#cbd5e1;margin:9px 0 28px;font-size:13px}
+.tabs{display:flex;gap:8px;margin-bottom:22px}
+.tabs button{
+  flex:1;padding:12px;border:0;border-radius:10px;
+  background:#ffffff18;color:#fff;cursor:pointer;font-weight:bold
+}
+.tabs button.active{background:#38bdf8;color:#082f49}
+label{display:block;margin:14px 0 7px;font-size:13px;color:#e2e8f0}
+input{
+  width:100%;padding:14px;border-radius:10px;
+  border:1px solid #ffffff30;background:#ffffff12;
+  color:white;outline:none;font-size:15px
+}
+input:focus{border-color:#38bdf8}
+input::placeholder{color:#b7c6d5}
+.submit{
+  width:100%;padding:14px;margin-top:23px;
+  border:0;border-radius:10px;background:#38bdf8;
+  color:#082f49;font-size:16px;font-weight:bold;cursor:pointer
+}
+.submit:hover{background:#7dd3fc}
+.message{text-align:center;margin-top:15px;font-size:13px;color:#bae6fd;min-height:18px}
+.footer{text-align:center;margin-top:24px;color:#94a3b8;font-size:11px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">KDF</div>
+  <h1>Welcome to KDF</h1>
+  <p class="subtitle">Knowledge • Development • Friendship</p>
+
+  <div class="tabs">
+    <button id="loginTab" class="active" onclick="showForm('login')">Login</button>
+    <button id="signupTab" onclick="showForm('signup')">Sign Up</button>
+  </div>
+
+  <form id="loginForm">
+    <label>Username or Email</label>
+    <input id="loginEmail" type="text" placeholder="Enter username or email" required>
+    <label>Password</label>
+    <input id="loginPassword" type="password" placeholder="Enter password" required>
+    <button class="submit" type="submit">Login</button>
+  </form>
+
+  <form id="signupForm" class="hidden">
+    <label>Full Name</label>
+    <input id="fullName" type="text" placeholder="Enter your name" required>
+    <label>Username</label>
+    <input id="newUsername" type="text" placeholder="Choose a username" required>
+    <label>Email</label>
+    <input id="newEmail" type="email" placeholder="Enter your email" required>
+    <label>Password</label>
+    <input id="newPassword" type="password" minlength="8" placeholder="At least 8 characters" required>
+    <button class="submit" type="submit">Create Account</button>
+  </form>
+
+  <p class="message" id="message"></p>
+  <p class="footer">© 2026 KDF Community. All rights reserved.</p>
+</div>
+
+<script>
+function showForm(type){
+  const login=type==='login';
+  document.getElementById('loginForm').classList.toggle('hidden',!login);
+  document.getElementById('signupForm').classList.toggle('hidden',login);
+  document.getElementById('loginTab').classList.toggle('active',login);
+  document.getElementById('signupTab').classList.toggle('active',!login);
+  document.getElementById('message').textContent='';
+}
+
+document.getElementById('loginForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  document.getElementById('message').textContent=
+    'Firebase authentication is not connected yet.';
+});
+
+document.getElementById('signupForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  document.getElementById('message').textContent=
+    'Account registration will be available after Firebase setup.';
+});
+</script>
+</body>
+</html>
+
 
