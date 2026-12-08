@@ -3,6 +3,449 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KDF Official</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#eef3f8;color:#172033;min-height:100vh}
+header{background:#102b46;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}
+header h2{font-size:23px}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 16px;font-weight:bold}
+.primary{background:#087fc0;color:white}
+.danger{background:#dc3545;color:white}
+.secondary{background:#e2e8f0;color:#172033}
+main{max-width:850px;margin:30px auto;padding:15px}
+.card{background:white;border-radius:14px;padding:24px;margin-bottom:18px;box-shadow:0 4px 18px #17203312}
+.auth{max-width:430px;margin:55px auto}
+.logo{text-align:center;color:#087fc0;font-size:36px;font-weight:bold;margin-bottom:10px}
+h1,h2,h3{margin-bottom:14px}
+p{line-height:1.6}
+input,textarea{width:100%;padding:13px;margin:7px 0 15px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+textarea{min-height:90px;resize:vertical}
+label{font-weight:bold;font-size:14px}
+.auth button.submit{width:100%;margin-top:8px}
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+.tabs button{flex:1;background:#e2e8f0}
+.tabs button.active{background:#087fc0;color:white}
+.hidden{display:none!important}
+.item{padding:15px 0;border-bottom:1px solid #e2e8f0}
+.item:last-child{border:0}
+.item p{margin:8px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.status{color:#087fc0;font-weight:bold}
+.muted{color:#64748b;font-size:13px}
+.message{margin:12px 0;color:#087fc0;overflow-wrap:anywhere}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button{background:#e2e8f0}
+nav button.active{background:#087fc0;color:white}
+footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
+@media(max-width:500px){header{padding:15px}header h2{font-size:19px}.card{padding:18px}.auth{margin:25px auto}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>KDF Official</h2>
+<button id="logoutBtn" class="danger hidden">Logout</button>
+</header>
+
+<main>
+<section id="authSection" class="auth card">
+<div class="logo">KDF</div>
+<h2 style="text-align:center">Welcome to KDF</h2>
+<p class="muted" style="text-align:center;margin-bottom:20px">Knowledge • Development • Friendship</p>
+
+<div class="tabs">
+<button id="loginTab" class="active">Login</button>
+<button id="signupTab">Sign Up</button>
+</div>
+
+<form id="loginForm">
+<label>Email</label>
+<input id="loginEmail" type="email" required placeholder="Your email">
+<label>Password</label>
+<input id="loginPassword" type="password" required placeholder="Your password">
+<button class="primary submit" type="submit">Login</button>
+</form>
+
+<form id="signupForm" class="hidden">
+<label>Full Name</label>
+<input id="fullName" required maxlength="60" placeholder="Your name">
+<label>Username</label>
+<input id="username" required maxlength="30" placeholder="Choose a username">
+<label>Email</label>
+<input id="signupEmail" type="email" required placeholder="Your email">
+<label>Password</label>
+<input id="signupPassword" type="password" minlength="8" required placeholder="At least 8 characters">
+<button class="primary submit" type="submit">Create Account</button>
+</form>
+<p id="authMessage" class="message"></p>
+</section>
+
+<section id="pendingSection" class="card hidden">
+<h2>Account Pending</h2>
+<p>Your account has been created successfully.</p>
+<p>Please wait until the KDF Admin approves your account.</p>
+</section>
+
+<section id="memberSection" class="hidden">
+<div class="card">
+<h2>Member Dashboard</h2>
+<p>Welcome, <strong id="memberName"></strong>!</p>
+<p class="muted">KDF Community Member</p>
+</div>
+
+<div class="card">
+<h2>Notices</h2>
+<div id="memberNotices">Loading notices...</div>
+</div>
+
+<div class="card">
+<h2>Submit a Complaint</h2>
+<form id="complaintForm">
+<label>Your Name</label>
+<input id="complaintName" required maxlength="60">
+<label>Complaint Details</label>
+<textarea id="complaintMessage" required maxlength="3000" placeholder="Write your complaint..."></textarea>
+<button class="primary" type="submit">Submit Complaint</button>
+</form>
+<p id="complaintStatus" class="message"></p>
+</div>
+</section>
+
+<section id="adminSection" class="hidden">
+<div class="card">
+<h2>Admin Dashboard</h2>
+<p>Welcome to KDF Administration.</p>
+</div>
+
+<nav>
+<button class="active" data-page="usersPage">Members</button>
+<button data-page="noticesPage">Notices</button>
+<button data-page="complaintsPage">Complaints</button>
+</nav>
+
+<div id="usersPage" class="card">
+<h2>Member Approval</h2>
+<div id="usersList">Loading members...</div>
+</div>
+
+<div id="noticesPage" class="card hidden">
+<h2>Manage Notices</h2>
+<form id="noticeForm">
+<input type="hidden" id="editNoticeId">
+<label>Notice Title</label>
+<input id="noticeTitle" required maxlength="120" placeholder="Notice title">
+<label>Notice Details</label>
+<textarea id="noticeBody" required maxlength="5000" placeholder="Write notice..."></textarea>
+<button class="primary" type="submit" id="noticeSubmit">Publish Notice</button>
+<button class="secondary hidden" type="button" id="cancelEdit">Cancel Edit</button>
+</form>
+<p id="noticeStatus" class="message"></p>
+<hr style="margin:20px 0;border:0;border-top:1px solid #ddd">
+<h3>Published Notices</h3>
+<div id="adminNotices">Loading...</div>
+</div>
+
+<div id="complaintsPage" class="card hidden">
+<h2>All Complaints</h2>
+<div id="complaintsList">Loading complaints...</div>
+</div>
+</section>
+</main>
+
+<footer>© 2026 KDF Official Community</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {
+ getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+ onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import {
+ getFirestore, collection, doc, setDoc, getDoc, getDocs,
+ addDoc, updateDoc, deleteDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyC0yDCDqlIWSy6Ba5Xul49G2DYDk6JqZKw",
+ authDomain: "kdfofficialbd-c7716.firebaseapp.com",
+ projectId: "kdfofficialbd-c7716",
+ storageBucket: "kdfofficialbd-c7716.firebasestorage.app",
+ messagingSenderId: "439499349207",
+ appId: "1:439499349207:web:30b0aebc21c50fc16fe492",
+ measurementId: "G-ZFSGL31Q5G"
+};
+
+const ADMIN_EMAIL = "kdfofficialbd@gmail.com";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+const show = id => $(id).classList.remove("hidden");
+const hide = id => $(id).classList.add("hidden");
+const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
+
+function message(id,text){$(id).textContent=text;}
+
+function resetSections(){
+ ["authSection","pendingSection","memberSection","adminSection"].forEach(hide);
+}
+
+$("loginTab").onclick=()=>{
+ show("loginForm");hide("signupForm");
+ $("loginTab").classList.add("active");
+ $("signupTab").classList.remove("active");
+ message("authMessage","");
+};
+$("signupTab").onclick=()=>{
+ hide("loginForm");show("signupForm");
+ $("signupTab").classList.add("active");
+ $("loginTab").classList.remove("active");
+ message("authMessage","");
+};
+
+$("loginForm").onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value);
+ }catch(err){message("authMessage",err.message);}
+};
+
+$("signupForm").onsubmit=async e=>{
+ e.preventDefault();
+ const name=$("fullName").value.trim();
+ const username=$("username").value.trim();
+ const email=$("signupEmail").value.trim().toLowerCase();
+ const password=$("signupPassword").value;
+ try{
+  const result=await createUserWithEmailAndPassword(auth,email,password);
+  await setDoc(doc(db,"users",result.user.uid),{
+   name,username,email,approved:false,createdAt:serverTimestamp()
+  });
+ }catch(err){message("authMessage",err.message);}
+};
+
+$("logoutBtn").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,async user=>{
+ resetSections();
+ if(!user){
+  show("authSection");hide("logoutBtn");return;
+ }
+ show("logoutBtn");
+ const isAdmin=user.email?.toLowerCase()===ADMIN_EMAIL;
+ if(isAdmin){
+  show("adminSection");
+  await loadUsers();
+  await loadAdminNotices();
+  await loadComplaints();
+  return;
+ }
+ try{
+  const snap=await getDoc(doc(db,"users",user.uid));
+  if(!snap.exists()){
+   message("authMessage","Member profile not found. Please contact Admin.");
+   show("authSection");
+   await signOut(auth);
+   return;
+  }
+  const data=snap.data();
+  if(data.approved!==true){
+   show("pendingSection");
+   return;
+  }
+  $("memberName").textContent=data.name||data.username||user.email;
+  $("complaintName").value=data.name||"";
+  show("memberSection");
+  await loadMemberNotices();
+ }catch(err){
+  show("authSection");
+  message("authMessage",err.message);
+ }
+});
+
+async function loadUsers(){
+ const area=$("usersList");
+ area.textContent="Loading...";
+ try{
+  const snap=await getDocs(collection(db,"users"));
+  area.innerHTML="";
+  let count=0;
+  snap.forEach(item=>{
+   const u=item.data();
+   if(u.email?.toLowerCase()===ADMIN_EMAIL)return;
+   count++;
+   const div=document.createElement("div");
+   div.className="item";
+   div.innerHTML=`<strong>${safe(u.name)}</strong>
+   <p>${safe(u.email)}</p>
+   <p class="status">${u.approved===true?"Approved":"Pending approval"}</p>`;
+   if(u.approved!==true){
+    const btn=document.createElement("button");
+    btn.className="primary";
+    btn.textContent="Approve";
+    btn.onclick=async()=>{
+     try{
+      await updateDoc(doc(db,"users",item.id),{approved:true});
+      await loadUsers();
+     }catch(err){alert(err.message);}
+    };
+    const reject=document.createElement("button");
+    reject.className="danger";
+    reject.textContent="Reject / Delete";
+    reject.onclick=async()=>{
+     if(confirm("Delete this member profile?")){
+      try{await deleteDoc(doc(db,"users",item.id));await loadUsers();}
+      catch(err){alert(err.message);}
+     }
+    };
+    const actions=document.createElement("div");
+    actions.className="actions";
+    actions.append(btn,reject);
+    div.append(actions);
+   }
+   area.append(div);
+  });
+  if(!count)area.textContent="No members yet.";
+ }catch(err){area.textContent=err.message;}
+}
+
+async function loadMemberNotices(){
+ const area=$("memberNotices");
+ area.textContent="Loading...";
+ try{
+  const snap=await getDocs(collection(db,"notices"));
+  area.innerHTML="";
+  if(snap.empty){area.textContent="No notices yet.";return;}
+  snap.forEach(item=>{
+   const n=item.data();
+   const div=document.createElement("div");
+   div.className="item";
+   div.innerHTML=`<h3>${safe(n.title)}</h3><p>${safe(n.body)}</p>`;
+   area.append(div);
+  });
+ }catch(err){area.textContent=err.message;}
+}
+
+async function loadAdminNotices(){
+ const area=$("adminNotices");
+ area.textContent="Loading...";
+ try{
+  const snap=await getDocs(collection(db,"notices"));
+  area.innerHTML="";
+  if(snap.empty){area.textContent="No notices yet.";return;}
+  snap.forEach(item=>{
+   const n=item.data();
+   const div=document.createElement("div");
+   div.className="item";
+   div.innerHTML=`<h3>${safe(n.title)}</h3><p>${safe(n.body)}</p>`;
+   const actions=document.createElement("div");
+   actions.className="actions";
+   const edit=document.createElement("button");
+   edit.className="secondary";
+   edit.textContent="Edit";
+   edit.onclick=()=>{
+    $("editNoticeId").value=item.id;
+    $("noticeTitle").value=n.title;
+    $("noticeBody").value=n.body;
+    $("noticeSubmit").textContent="Save Changes";
+    show("cancelEdit");
+    $("noticesPage").scrollIntoView({behavior:"smooth"});
+   };
+   const del=document.createElement("button");
+   del.className="danger";
+   del.textContent="Delete";
+   del.onclick=async()=>{
+    if(confirm("Delete this notice?")){
+     try{await deleteDoc(doc(db,"notices",item.id));await loadAdminNotices();}
+     catch(err){message("noticeStatus",err.message);}
+    }
+   };
+   actions.append(edit,del);
+   div.append(actions);
+   area.append(div);
+  });
+ }catch(err){area.textContent=err.message;}
+}
+
+$("noticeForm").onsubmit=async e=>{
+ e.preventDefault();
+ const id=$("editNoticeId").value;
+ const data={title:$("noticeTitle").value.trim(),body:$("noticeBody").value.trim()};
+ try{
+  if(id)await updateDoc(doc(db,"notices",id),data);
+  else await addDoc(collection(db,"notices"),{...data,createdAt:serverTimestamp()});
+  $("noticeForm").reset();
+  $("editNoticeId").value="";
+  $("noticeSubmit").textContent="Publish Notice";
+  hide("cancelEdit");
+  message("noticeStatus","Notice saved successfully.");
+  await loadAdminNotices();
+ }catch(err){message("noticeStatus",err.message);}
+};
+
+$("cancelEdit").onclick=()=>{
+ $("noticeForm").reset();
+ $("editNoticeId").value="";
+ $("noticeSubmit").textContent="Publish Notice";
+ hide("cancelEdit");
+};
+
+async function loadComplaints(){
+ const area=$("complaintsList");
+ area.textContent="Loading...";
+ try{
+  const snap=await getDocs(collection(db,"complaints"));
+  area.innerHTML="";
+  if(snap.empty){area.textContent="No complaints yet.";return;}
+  snap.forEach(item=>{
+   const c=item.data();
+   const div=document.createElement("div");
+   div.className="item";
+   div.innerHTML=`<strong>${safe(c.name)}</strong><p>${safe(c.message)}</p>`;
+   area.append(div);
+  });
+ }catch(err){area.textContent=err.message;}
+}
+
+$("complaintForm").onsubmit=async e=>{
+ e.preventDefault();
+ const user=auth.currentUser;
+ if(!user)return;
+ try{
+  await addDoc(collection(db,"complaints"),{
+   name:$("complaintName").value.trim(),
+   message:$("complaintMessage").value.trim(),
+   createdAt:serverTimestamp()
+  });
+  $("complaintMessage").value="";
+  message("complaintStatus","Complaint submitted successfully.");
+ }catch(err){message("complaintStatus",err.message);}
+};
+
+document.querySelectorAll("nav button").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  ["usersPage","noticesPage","complaintsPage"].forEach(hide);
+  show(btn.dataset.page);
+ };
+});
+</script>
+</body>
+</html>
+
+
+On Tue, Dec 8, 2026, 4:33 PM KDF Official <kdfofficialbd@gmail.com> wrote:
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KDF | Knowledge • Development • Friendship</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -118,5 +561,3 @@ document.getElementById('signupForm').addEventListener('submit',function(e){
 </script>
 </body>
 </html>
-
-
